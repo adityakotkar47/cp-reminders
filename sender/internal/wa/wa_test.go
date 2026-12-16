@@ -8,6 +8,7 @@ import (
 
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
+	"go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
 	"google.golang.org/protobuf/proto"
@@ -223,5 +224,13 @@ func TestTextMessageIsPlainConversationWithoutPreview(t *testing.T) {
 	}
 	if want := (&waE2E.Message{Conversation: proto.String(text)}); !proto.Equal(msg, want) {
 		t.Errorf("message has fields beyond Conversation: %v", msg)
+	}
+}
+
+func TestNewClientKeepsSentMessagesForRetryReceipts(t *testing.T) {
+	c := NewClient(&store.Device{}, nil)
+
+	if !c.UseRetryMessageStore {
+		t.Error("UseRetryMessageStore: got false, want true")
 	}
 }
